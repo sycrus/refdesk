@@ -28,6 +28,22 @@ Work in progress for `golden-v1`. Nothing here is a golden set yet; the frozen f
 4. **Then Claude Code proposes** references for every case, `phi4` judges each proposal, and you review the 21 non-blind cases. Review in the page: `uv run python -m refdesk.evals.label_app --review` labels `review-sheet.csv` (315 rows). Each card shows Claude's proposal and phi4's verdict, or says Claude did not propose it. Label every work yourself with the step-2 rules; your decision on each proposal (accepted, rejected, regraded) and any work you add are derived from your labels.
 5. **Trust rules** (`refdesk.evals.labelling.trust_check`): the gap must be at most 5 points on the paired interval, and your review corrections at most 5 points below your blind disagreement. Only then is `evals/golden/golden-v1.jsonl` written and frozen. Run `uv run python scripts/golden_v1_report.py` at any stage for the report (pending parts show as pending); add `--freeze` to write `golden-v1.jsonl` once everything passes. Freezing is Joe's call.
 
+## The labelling page
+
+The hand-labelled set (`golden-v1`) is built on a small local page (`refdesk.evals.label_app`, port 8200) that shows one work at a time: the brief, the work's cached open image, and its record fields. Swipe right or tap ✓ for relevant and pick a grade (2 fits the whole brief, 1 fits part of it); swipe left or tap ✗ for not relevant. Each label is written to the sheet as soon as it is given.
+
+<p align="center">
+  <img src="../../../docs/images/labelling-review.png" width="360" alt="The labelling page in review mode: the brief, the work's image and record fields, Claude's proposed grade and phi4's check, and the relevant / not relevant buttons">
+</p>
+
+It runs in three modes, so each label can be compared with the others:
+
+- **Blind pass** (`label_app`): I label 20 cases with nothing about how a work was found: no rank, no retriever, no proposal.
+- **Second blind pass** (`label_app --pass2`, a day later): the same cases again in a different order, with my first labels hidden. This measures how far I agree with myself.
+- **Review** (`label_app --review`, shown above): the other 21 cases, with Claude's proposed grade and `phi4`'s check of it on each card. I still label every work myself; the proposal is there for reference.
+
+The page never makes a proposal of its own: the blind passes show none, and review shows the one Claude made earlier. It never reads which retriever found a work.
+
 ## Known limits
 
 - Pools come from the system's own retrievers plus 2 random records per case. Relevant works none of them found cannot be labelled, so recall on v1 is recall within the pools.

@@ -22,6 +22,8 @@ uv run python -m refdesk eval-rationales                   # verifier pass rates
 uv run python scripts/golden_v1_report.py                  # golden-v1 trust report; --freeze is Joe's call
 ```
 
+`compare --write` saves the comparison.
+
 Each run writes `runs/<config-hash>/manifest.json` and `cases.jsonl` (gitignored), a report `evals/reports/eval-report-<date>-<retriever>-<hash>.md` (committed), and one row per metric in `results/history.csv`. The config hash covers every input that can change a score (git SHA, golden file hash and version, corpus version and any drift in pinned records, retriever and parameters, k, seed, scorer version). `eval` refuses to run when the store cannot reproduce the golden set's corpus snapshot.
 
 ## Metrics (`scorers-v1`)
